@@ -1,10 +1,28 @@
 # Contratos a la Vista
 
-Explora contratos públicos de Colombia y comparte la consulta exacta que produjo un resultado. Cada ficha conserva su identificador de SECOP II y ofrece un enlace al proceso y otro al registro oficial por ID.
+Explora los contratos públicos de cualquier municipio de Colombia, mira señales que vale la pena revisar y comparte la consulta exacta que produjo un resultado. Cada ficha conserva su identificador de SECOP II y ofrece un enlace al proceso y otro al registro oficial por ID.
+
+En municipios pequeños los datos de contratación existen, pero casi nadie sabe consultarlos. Contratos a la Vista los vuelve legibles para cualquier ciudadano, veeduría o periodista.
 
 - **Demo en vivo (GitHub Pages):** [maoyinggomez.github.io/ContratosalaVista](https://maoyinggomez.github.io/ContratosalaVista/)
 
 ![Vista previa de Contratos a la Vista](demo/preview.png)
+
+## Consulta en vivo
+
+En **Consulta en vivo** eliges departamento, municipio y rango de años. La demo pide los contratos directamente a la API pública de [SECOP II en Datos Abiertos Colombia](https://www.datos.gov.co/Gastos-Gubernamentales/SECOP-II-Contratos-Electr-nicos/jbjy-vk9h), sin servidor propio ni claves (hasta 2.000 contratos por consulta, los más recientes primero). El enlace de la página guarda la consulta, así que se puede compartir.
+
+Ejemplo: [Sevilla, Valle del Cauca, 2025–2026](https://maoyinggomez.github.io/ContratosalaVista/demo/?dep=Valle+del+Cauca&mun=Sevilla&desde=2025&hasta=2026).
+
+## Señales para revisar
+
+Con los datos en vivo, la demo calcula sobre los contratos filtrados:
+
+- **Contratación directa**: qué parte de los contratos y del valor se adjudicó sin competencia.
+- **Días adicionados**: cuántos contratos ampliaron su plazo.
+- **Proveedores con más valor**: quiénes concentran más dinero con más de un contrato. Al pulsar un nombre se ven sus contratos.
+
+Son patrones que vale la pena mirar en la fuente oficial, **no prueba de irregularidades**. La contratación directa, por ejemplo, es legal en muchos casos.
 
 ## Comparar con evidencia
 
@@ -14,8 +32,9 @@ Con **Descargar evidencia (CSV)** puedes guardar los resultados visibles con sus
 
 ## Qué incluye
 
+- **Consulta en vivo** de cualquier municipio de Colombia y **señales para revisar**.
 - Muestra verificable con **18 contratos reales de SECOP II** de Sevilla, Caicedonia y Tuluá (2024 y 2025).
-- Búsqueda por palabra clave, entidad o identificador y filtros por municipio, año de firma y rango de valor en COP.
+- Búsqueda por palabra clave, entidad, proveedor o identificador y filtros por municipio, año de firma y rango de valor en COP.
 - Resumen dinámico de contratos visibles, valor acumulado filtrado y municipios en vista.
 - Enlaces compartibles que conservan los filtros aplicados y enlaces directos en nueva pestaña hacia el proceso en SECOP y el registro oficial en Datos Abiertos Colombia.
 - Script opcional para consultar el historial de un contrato en vivo con Croma.
@@ -34,13 +53,13 @@ Desde la raíz del repositorio, ejecuta `python3 -m http.server 8000` y abre [ht
 # Validar integridad y trazabilidad de la muestra SECOP II
 python3 scripts/validar_muestra.py
 
-# Ejecutar pruebas automatizadas de filtros y resumen (Node 20+)
+# Ejecutar pruebas automatizadas de filtros, consulta en vivo, señales y evidencia (Node 20+)
 node --test
 ```
 
 ## Datos y alcance
 
-La demo usa 18 registros del conjunto [SECOP II - Contratos Electrónicos](https://www.datos.gov.co/Gastos-Gubernamentales/SECOP-II-Contratos-Electr-nicos/jbjy-vk9h). Se tomaron tres registros por cada combinación de Sevilla, Caicedonia y Tuluá con los años de firma 2024 y 2025, ordenados por fecha de firma descendente y con valor positivo y URL oficial de proceso. Se extrajeron el 7 de diciembre de 2026, hora de Colombia. Es una muestra ilustrativa. El municipio corresponde a la entidad contratante y el valor corresponde al campo valor del contrato. Los resultados y su conteo solo cubren la muestra.
+La muestra verificada usa 18 registros del conjunto [SECOP II - Contratos Electrónicos](https://www.datos.gov.co/Gastos-Gubernamentales/SECOP-II-Contratos-Electr-nicos/jbjy-vk9h). Se tomaron tres registros por cada combinación de Sevilla, Caicedonia y Tuluá con los años de firma 2024 y 2025, ordenados por fecha de firma descendente y con valor positivo y URL oficial de proceso. Se extrajeron el 7 de diciembre de 2026, hora de Colombia. Es una muestra ilustrativa. El municipio corresponde a la entidad contratante y el valor corresponde al campo valor del contrato. Los resultados y su conteo solo cubren la muestra.
 
 Los campos de datos son `id`, `municipio`, `departamento`, `anio`, `entidad`, `objeto`, `valorCop` y `urlFuente`. La demo de integración usa `demo/muestra.json`. El archivo `data/contratos.json` queda disponible para el flujo de datos del equipo.
 
@@ -54,9 +73,11 @@ python3 scripts/consultar_croma.py CO1.PCCNTR.7433684
 
 ## Equipo
 
+Proyecto de estudiantes de Tecnología en Desarrollo de Software, Universidad del Valle (sede Sevilla/Caicedonia).
+
 | Persona | Responsabilidad |
 | --- | --- |
-| Yangli | Datos y trazabilidad |
-| Guiller | Interfaz |
-| Yeison | Filtros y pruebas |
-| Mao Ying | Integración, demo y postulación |
+| Yang Li Gómez Uribe | Datos y trazabilidad |
+| Guiller Sebastián Lasso Rendón | Interfaz |
+| [Yeison Andrés Villegas Pabón](https://github.com/yeisonpabon) | Filtros y pruebas |
+| [Mao Ying Gómez Uribe](https://github.com/maoyinggomez) | Integración, consulta en vivo y demo |

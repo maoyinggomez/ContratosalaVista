@@ -12,7 +12,14 @@ Desde la raíz del repositorio, ejecuta `node --test` con Node.js 20 o posterior
 - [ ] Aplica un rango válido sin coincidencias para el municipio y año elegidos. Aparece el mensaje de que ningún contrato coincide.
 - [ ] Pulsa **Limpiar filtros**. El municipio y el año vuelven a **Todos**, la búsqueda y los valores quedan vacíos, la URL pierde los parámetros de filtro y se recupera el conteo inicial.
 
-- [ ] En un ancho de 375 px, abre y cierra **Filtros de la muestra**. El comparador se puede alcanzar con **Comparar años** y la página se mantiene dentro del ancho de la pantalla.
+- [ ] En un ancho de 375 px, abre y cierra **Filtros**. El comparador se puede alcanzar con **Comparar años** y la página se mantiene dentro del ancho de la pantalla.
 - [ ] Pulsa **Probar con Sevilla** y selecciona **2025** en el comparador. La barra muestra **En el listado**, el foco pasa a la primera ficha y **Abrir proceso en SECOP** se distingue de los otros enlaces.
 
 - [ ] Con Sevilla y 2025 seleccionados, descarga la evidencia. El CSV contiene tres filas de datos y ambos enlaces oficiales por registro. Al buscar algo sin coincidencias, el botón de descarga queda desactivado.
+
+## Consulta en vivo
+
+- [ ] En **Consulta en vivo**, elige **Valle del Cauca**; el selector de municipio se llena. Elige **Sevilla**, deja 2025–2026 y pulsa **Consultar**. El texto de estado indica cuántos contratos llegaron y que la fuente es SECOP II en vivo.
+- [ ] Aparece **Señales para revisar** con el porcentaje de contratación directa, los contratos con días adicionados y los proveedores con más valor. Al pulsar un proveedor, el listado se filtra por su nombre.
+- [ ] Copia el enlace y ábrelo en otra pestaña: se repite la misma consulta con los mismos filtros.
+- [ ] Si hay más de 60 resultados aparece **Ver más contratos**. **Volver a la muestra** recupera los 18 contratos verificados.

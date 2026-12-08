@@ -10,24 +10,53 @@
 <body>
 <header class="hero">
   <div class="hero-inner">
-    <div class="source-label">SECOP II <span>·</span> Valle del Cauca</div>
+    <div class="source-label">SECOP II <span>·</span> Datos Abiertos Colombia</div>
     <h1>Contratos a la Vista</h1>
-    <p class="subtitle">Explora contratos públicos de tu municipio y verifica cada registro en su fuente oficial.</p>
+    <p class="subtitle">Explora contratos públicos de cualquier municipio de Colombia, mira señales para revisar y verifica cada registro en su fuente oficial.</p>
     <nav class="saltos" aria-label="Ir a una sección">
+      <a href="#fuente">Consultar mi municipio</a>
       <a href="#comparar">Comparar años</a>
       <a href="#contratos">Ver contratos</a>
     </nav>
   </div>
 </header>
 <main>
+  <section class="fuente" id="fuente" aria-labelledby="titulo-fuente">
+    <div class="fuente-cabecera">
+      <div>
+        <h2 id="titulo-fuente">Consulta en vivo</h2>
+        <p>Trae los contratos de SECOP II de cualquier municipio directamente desde Datos Abiertos Colombia.</p>
+      </div>
+      <p class="fuente-actual" id="fuente-actual" role="status">Viendo: muestra verificada de 18 contratos.</p>
+    </div>
+    <form id="consulta-vivo">
+      <label>Departamento
+        <select name="departamento" required><option value="">Elige…</option></select>
+      </label>
+      <label>Municipio
+        <select name="municipio" required disabled><option value="">Primero elige el departamento</option></select>
+      </label>
+      <label>Desde
+        <select name="desde"></select>
+      </label>
+      <label>Hasta
+        <select name="hasta"></select>
+      </label>
+      <div class="actions">
+        <button type="submit">Consultar</button>
+        <button type="button" id="volver-muestra" class="secondary" hidden>Volver a la muestra</button>
+      </div>
+    </form>
+  </section>
+
   <div class="workspace">
     <aside>
       <details id="panel-filtros" open>
-        <summary>Filtros de la muestra</summary>
+        <summary>Filtros</summary>
 
   <form id="filtros">
     <label class="search-field">Buscar
-      <input name="texto" type="search" placeholder="Objeto, entidad o ID">
+      <input name="texto" type="search" placeholder="Objeto, entidad, proveedor o ID">
     </label>
     <label>Municipio de la entidad
       <select name="municipio"><option value="">Todos</option></select>
@@ -47,7 +76,7 @@
   </form>
   <section class="municipios" aria-labelledby="titulo-municipios">
     <h2 id="titulo-municipios">Valor por municipio</h2>
-    <p>Totales de la muestra. Selecciona un municipio para filtrar.</p>
+    <p id="nota-municipios">Totales de los datos cargados. Selecciona un municipio para filtrar.</p>
     <div id="municipios"></div>
   </section>
       </details>
@@ -70,6 +99,14 @@
     </div>
   </section>
 
+  <section class="senales" id="senales" aria-labelledby="titulo-senales" hidden>
+    <h2 id="titulo-senales">Señales para revisar</h2>
+    <p class="aviso">Son patrones que vale la pena mirar en la fuente oficial. No son prueba de irregularidades.</p>
+    <div class="senales-grid" id="senales-grid"></div>
+    <h3>Proveedores con más valor contratado (más de un contrato)</h3>
+    <ol id="proveedores"></ol>
+  </section>
+
   <section class="comparador" id="comparar" aria-labelledby="titulo-comparador">
     <div class="comparador-cabecera">
       <div>
@@ -80,7 +117,7 @@
     </div>
     <p class="variacion" id="variacion"></p>
     <div id="comparaciones"></div>
-    <p class="alcance">Los montos corresponden a los contratos de esta muestra. El universo de contratos y el gasto ejecutado pueden ser distintos.</p>
+    <p class="alcance" id="nota-alcance">Los montos corresponden a los contratos cargados. El universo de contratos y el gasto ejecutado pueden ser distintos.</p>
   </section>
 
   <div class="barra-resultados" id="contratos">
@@ -98,11 +135,12 @@
   </div>
   <p id="estado" role="status">Cargando contratos…</p>
   <div id="resultados"></div>
+  <button type="button" id="ver-mas" class="secondary ver-mas" hidden>Ver más contratos</button>
   </div>
   </div>
 
   <footer>
-    Muestra ilustrativa de 18 registros extraídos de <a href="https://www.datos.gov.co/Gastos-Gubernamentales/SECOP-II-Contratos-Electr-nicos/jbjy-vk9h" target="_blank" rel="noopener noreferrer">Datos Abiertos Colombia (SECOP II)</a>. Cada ficha enlaza al proceso oficial y al registro por identificador.
+    La muestra verificada tiene 18 registros y la consulta en vivo trae hasta 2.000 contratos por búsqueda, ambos de <a href="https://www.datos.gov.co/Gastos-Gubernamentales/SECOP-II-Contratos-Electr-nicos/jbjy-vk9h" target="_blank" rel="noopener noreferrer">Datos Abiertos Colombia (SECOP II)</a>. Cada ficha enlaza al proceso oficial y al registro por identificador.
   </footer>
 </main>
 </body>
