@@ -78,6 +78,6 @@ Proyecto de estudiantes de Tecnología en Desarrollo de Software, Universidad de
 | Persona | Responsabilidad |
 | --- | --- |
 | Yang Li Gómez Uribe | Datos y trazabilidad |
-| Guiller Sebastián Lasso Rendón | Interfaz |
+| [Guiller Sebastián Lasso Rendón](https://github.com/SebastianLasso) | Interfaz |
 | [Yeison Andrés Villegas Pabón](https://github.com/yeisonpabon) | Filtros y pruebas |
 | [Mao Ying Gómez Uribe](https://github.com/maoyinggomez) | Integración, consulta en vivo y demo |
