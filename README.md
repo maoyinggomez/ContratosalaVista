@@ -8,6 +8,25 @@ En municipios pequeños los datos de contratación existen, pero casi nadie sabe
 
 ![Vista previa de Contratos a la Vista](demo/preview.png)
 
+## Por qué importa
+
+**La información ya es pública por ley; el problema es leerla.**
+
+- La Ley 1150 de 2007 (art. 3) y el Decreto 1082 de 2015 (art. 2.2.1.1.1.7.1) obligan a las entidades estatales a publicar en el SECOP los documentos y actos de sus procesos de contratación dentro de los tres días siguientes a su expedición.
+- La Ley 1712 de 2014 (Transparencia y Acceso a la Información Pública) refuerza ese deber de publicidad.
+- La Ley 850 de 2003 le da a las veedurías ciudadanas la función de vigilar que la contratación se haga conforme a la ley.
+
+El SECOP II está en datos abiertos, pero consultarlo exige saber de APIs, filtros y miles de filas. Contratos a la Vista convierte esa obligación de publicar en información que una persona sin formación técnica puede usar.
+
+| Quién lo usa | Qué decisión le ayuda a tomar |
+| --- | --- |
+| Veedurías ciudadanas | Qué contratos del municipio revisar primero y con qué evidencia oficial pedir explicaciones. |
+| Concejales y personerías | Cómo se compara la contratación directa del municipio con la del resto del departamento. |
+| Periodistas locales | Qué proveedores concentran el valor y dónde está el documento oficial para verificar. |
+| Ciudadanía | Qué contrató su alcaldía este año, explicado en lenguaje sencillo. |
+
+**Principio de diseño:** la herramienta señala patrones y enlaza la fuente oficial de cada dato; nunca acusa. Así se evita que una cifra fuera de contexto, o un resumen generado por IA, se presente como prueba.
+
 ## Consulta en vivo
 
 En **Consulta en vivo** eliges departamento, municipio y rango de años. La demo pide los contratos directamente a la API pública de [SECOP II en Datos Abiertos Colombia](https://www.datos.gov.co/Gastos-Gubernamentales/SECOP-II-Contratos-Electr-nicos/jbjy-vk9h), sin servidor propio ni claves (hasta 2.000 contratos por consulta, los más recientes primero). El enlace de la página guarda la consulta, así que se puede compartir.
@@ -86,3 +105,7 @@ Proyecto de estudiantes de Tecnología en Desarrollo de Software, Universidad de
 | [Guiller Sebastián Lasso Rendón](https://github.com/SebastianLasso) | Interfaz |
 | [Yeison Andrés Villegas Pabón](https://github.com/yeisonpabon) | Filtros y pruebas |
 | [Mao Ying Gómez Uribe](https://github.com/maoyinggomez) | Integración, consulta en vivo y demo |
+
+## Licencia
+
+Código abierto bajo licencia [MIT](LICENSE). Los datos provienen de fuentes públicas oficiales (SECOP II en Datos Abiertos Colombia) y conservan el enlace a su registro original.
