@@ -71,6 +71,8 @@ function crearEnlaceExterno(href, texto) {
 
 async function montar() {
   const form = document.querySelector("#filtros");
+  const panelFiltros = document.querySelector("#panel-filtros");
+  if (matchMedia("(max-width: 760px)").matches) panelFiltros.open = false;
   const estado = document.querySelector("#estado");
   const resultados = document.querySelector("#resultados");
   const orden = document.querySelector("#orden");
@@ -163,6 +165,13 @@ async function montar() {
 
       const etiqueta = document.createElement("span");
       etiqueta.textContent = String(fila.anio);
+      if (filtros.anio === String(fila.anio)) {
+        const seleccion = document.createElement("span");
+        seleccion.className = "anio-activo";
+        seleccion.textContent = "En el listado";
+        seleccion.setAttribute("aria-hidden", "true");
+        etiqueta.append(seleccion);
+      }
       const detalle = document.createElement("span");
       detalle.textContent = `${fila.cantidad} ${fila.cantidad === 1 ? "contrato" : "contratos"} · ${moneda.format(fila.montoTotal)}`;
       const barra = document.createElement("span");
@@ -258,6 +267,7 @@ async function montar() {
         enlaces.className = "links";
 
         const evidencia = crearEnlaceExterno(contrato.urlFuente, "Abrir proceso en SECOP ↗");
+        evidencia.className = "fuente-principal";
         const fichaFuente = crearEnlaceExterno(
           `https://www.datos.gov.co/resource/jbjy-vk9h.json?id_contrato=${encodeURIComponent(contrato.id)}`,
           "Ver registro oficial por ID ↗"

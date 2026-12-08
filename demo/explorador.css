@@ -95,3 +95,28 @@ footer { margin-top: 1.4rem; color: var(--muted); font-size: .8rem; }
 .anio-comparado .track { background: #3e5872; }
 .anio-comparado .track span { background: #7ce1c7; }
 .anio-comparado:disabled { opacity: .7; cursor: default; }
+
+.saltos { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: .9rem; }
+.saltos a { display: inline-flex; align-items: center; min-height: 44px; padding: .25rem .7rem; color: #d8f3ed; border: 1px solid #5a778e; border-radius: .45rem; }
+#panel-filtros summary { cursor: pointer; font-size: 1rem; font-weight: 700; }
+#panel-filtros[open] summary { margin-bottom: .8rem; }
+#comparar, #contratos { scroll-margin-top: .8rem; }
+.anio-comparado > span:first-child { display: flex; flex-wrap: wrap; gap: .15rem .5rem; align-items: baseline; }
+.anio-activo { color: #aee5da; font-size: .74rem; }
+.fuente-principal { display: inline-flex; min-height: 44px; align-items: center; padding: .3rem .6rem; border-radius: .4rem; background: var(--soft); }
+@media (max-width: 760px) {
+  input, select, button, #panel-filtros summary { min-height: 44px; }
+  #panel-filtros summary { padding-block: .65rem; }
+  .links a { display: inline-flex; align-items: center; min-height: 44px; }
+}
+@media (max-width: 440px) {
+  .hero-inner { padding-block: 1.2rem; }
+  .kpis { gap: .35rem; }
+  .kpi-label { font-size: .74rem; }
+  .barra-resultados label, #copiar { flex: 1 1 8rem; }
+}
+@media (max-width: 440px) {
+  .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .kpi-card:nth-child(2) { grid-row: 2; grid-column: 1 / -1; }
+  #kpi-monto { white-space: nowrap; }
+}
