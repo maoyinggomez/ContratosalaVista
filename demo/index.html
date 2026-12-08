@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Contratos a la Vista | Demo</title>
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; background: #f3f7f6; color: #172d29; font: 1rem/1.55 system-ui, sans-serif; }
+    main { max-width: 64rem; margin: auto; padding: 2.5rem 1.25rem; }
+    h1 { margin: 0; font-size: clamp(2.4rem, 7vw, 4.5rem); line-height: 1.05; letter-spacing: -.05em; }
+    form, article { background: white; padding: 1.25rem; border: 1px solid #c7d9d3; border-radius: .75rem; }
+    form { display: grid; grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr)); gap: .8rem; }
+    label { display: grid; gap: .3rem; }
+    input, select, button { font: inherit; min-width: 0; padding: .5rem; border: 1px solid #697f78; border-radius: .35rem; }
+    button { background: #144c3f; color: white; cursor: pointer; }
+    .actions { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: .5rem; }
+    article { margin-bottom: .75rem; scroll-margin-top: 1rem; }
+    article:target { outline: 3px solid #147757; }
+    h2 { margin: 0; font-size: 1.12rem; }
+    a { color: #075540; }
+  </style>
+  <script type="module" src="./demo.mjs"></script>
+</head>
+<body>
+<main>
+  <h1>Contratos a la Vista</h1>
+  <p>Explora una muestra de SECOP II y comparte la consulta o un contrato con su fuente oficial.</p>
+  <form id="filtros">
+    <label>Municipio de la entidad<select name="municipio"><option value="">Todos</option></select></label>
+    <label>Año de firma<select name="anio"><option value="">Todos</option></select></label>
+    <label>Valor mínimo (COP)<input name="min" type="number" min="0" step="any"></label>
+    <label>Valor máximo (COP)<input name="max" type="number" min="0" step="any"></label>
+    <div class="actions">
+      <button type="submit">Aplicar filtros</button>
+      <button type="reset">Limpiar filtros</button>
+      <button type="button" id="copiar">Copiar enlace de consulta</button>
+    </div>
+  </form>
+  <p id="estado" role="status">Cargando contratos…</p>
+  <div id="resultados"></div>
+</main>
+</body>
+</html>
