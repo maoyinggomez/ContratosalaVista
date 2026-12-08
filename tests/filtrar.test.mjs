@@ -125,3 +125,12 @@ test("admite mínimo y máximo iguales para buscar un valor exacto", () => {
 test("distingue el máximo de cero de un campo vacío", () => {
   assert.deepEqual(idsFiltrados({ max: "0" }), ["F"]);
 });
+
+test("la búsqueda también encuentra contratos por proveedor", () => {
+  const datos = [
+    { ...muestra[0], id: "A", proveedor: "ACA TOURS SAS" },
+    { ...muestra[1], id: "B", proveedor: "Otra" },
+  ];
+  const resultado = filtrar(datos, { texto: "aca tours" });
+  assert.deepEqual(resultado.map(c => c.id), ["A"]);
+});
