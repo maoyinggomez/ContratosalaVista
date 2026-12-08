@@ -13,12 +13,17 @@
     <div class="source-label">SECOP II <span>·</span> Valle del Cauca</div>
     <h1>Contratos a la Vista</h1>
     <p class="subtitle">Explora contratos públicos de tu municipio y verifica cada registro en su fuente oficial.</p>
+    <nav class="saltos" aria-label="Ir a una sección">
+      <a href="#comparar">Comparar años</a>
+      <a href="#contratos">Ver contratos</a>
+    </nav>
   </div>
 </header>
 <main>
   <div class="workspace">
     <aside>
-      <h2>Explorar la muestra</h2>
+      <details id="panel-filtros" open>
+        <summary>Filtros de la muestra</summary>
 
   <form id="filtros">
     <label class="search-field">Buscar
@@ -45,6 +50,7 @@
     <p>Totales de la muestra. Selecciona un municipio para filtrar.</p>
     <div id="municipios"></div>
   </section>
+      </details>
   </aside>
 
   <div class="contenido">
@@ -77,7 +83,7 @@
     <p class="alcance">Los montos corresponden a los contratos de esta muestra. El universo de contratos y el gasto ejecutado pueden ser distintos.</p>
   </section>
 
-  <div class="barra-resultados">
+  <div class="barra-resultados" id="contratos">
     <h2>Contratos</h2>
     <label>Ordenar
       <select id="orden">
