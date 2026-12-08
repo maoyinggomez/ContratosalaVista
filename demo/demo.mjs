@@ -1,6 +1,6 @@
 import { crearCsv, urlRegistroOficial } from "./evidencia.mjs";
-import { DEPARTAMENTOS, LIMITE_CONTRATOS, cargarContratos, cargarMunicipios } from "./envivo.mjs";
-import { calcularSenales } from "./senales.mjs";
+import { DEPARTAMENTOS, LIMITE_CONTRATOS, MINIMO_CONTRATOS_COMPARACION, cargarContratos, cargarMunicipios, cargarResumenDepartamento } from "./envivo.mjs";
+import { calcularSenales, distribucionModalidades, resumenSencillo } from "./senales.mjs";
 
 const campos = ["texto", "municipio", "anio", "min", "max"];
 const ordenamientos = {
@@ -99,6 +99,12 @@ async function montar() {
   const seccionSenales = document.querySelector("#senales");
   const gridSenales = document.querySelector("#senales-grid");
   const listaProveedores = document.querySelector("#proveedores");
+  const resumenTexto = document.querySelector("#resumen-sencillo");
+  const barrasModalidad = document.querySelector("#modalidades");
+  const bloqueDepartamento = document.querySelector("#bloque-departamento");
+  const tituloDepartamento = document.querySelector("#titulo-departamento");
+  const notaDepartamento = document.querySelector("#nota-departamento");
+  const barrasDepartamento = document.querySelector("#departamento");
   const moneda = new Intl.NumberFormat("es-CO", { style: "currency", currency: "COP", maximumFractionDigits: 0 });
   const entero = new Intl.NumberFormat("es-CO");
   const pct = valor => `${new Intl.NumberFormat("es-CO", { maximumFractionDigits: 1 }).format(valor)} %`;
@@ -108,6 +114,69 @@ async function montar() {
   let fuente = "muestra";
   let mostrar = POR_PAGINA;
   let consultaActiva;
+  let ultimaConsulta = null;
+  let resumenDepartamento = null;
+
+  function millones(valor) {
+    if (valor < 1e9) return moneda.format(valor);
+    return `$ ${entero.format(Math.round(valor / 1e6))} millones`;
+  }
+
+  function barra(etiqueta, detalle, proporcion, destacada = false) {
+    const fila = document.createElement("div");
+    fila.className = destacada ? "fila-barra destacada" : "fila-barra";
+    const nombre = document.createElement("span");
+    nombre.textContent = etiqueta;
+    const dato = document.createElement("span");
+    dato.textContent = detalle;
+    const pista = document.createElement("span");
+    pista.className = "track";
+    pista.setAttribute("aria-hidden", "true");
+    const relleno = document.createElement("span");
+    relleno.style.width = `${Math.max(0, Math.min(100, proporcion))}%`;
+    pista.append(relleno);
+    fila.append(nombre, dato, pista);
+    return fila;
+  }
+
+  function describirPeriodo(filtros) {
+    if (filtros.anio) return `en ${filtros.anio}`;
+    if (!ultimaConsulta) return "en la muestra";
+    return ultimaConsulta.desde === ultimaConsulta.hasta
+      ? `en ${ultimaConsulta.desde}`
+      : `entre ${ultimaConsulta.desde} y ${ultimaConsulta.hasta}`;
+  }
+
+  function dibujarDepartamento() {
+    bloqueDepartamento.hidden = !(fuente === "vivo" && ultimaConsulta);
+    if (bloqueDepartamento.hidden) return;
+    barrasDepartamento.replaceChildren();
+    tituloDepartamento.textContent = `Contratación directa en ${ultimaConsulta.departamento}`;
+    if (!resumenDepartamento) {
+      notaDepartamento.textContent = "Calculando la comparación con los demás municipios…";
+      return;
+    }
+    const lista = resumenDepartamento.municipios;
+    const posicion = lista.findIndex(m => m.municipio === ultimaConsulta.municipio) + 1;
+    const propio = lista[posicion - 1];
+    notaDepartamento.textContent = propio
+      ? `${ultimaConsulta.municipio}: ${pct(propio.porcentajeDirecta)} de sus contratos (puesto ${posicion} de ${lista.length}, de mayor a menor). La mitad de los municipios está por encima de ${pct(resumenDepartamento.medianaDirecta)}. Incluye municipios con al menos ${MINIMO_CONTRATOS_COMPARACION} contratos en el periodo de la consulta, sin los filtros del listado.`
+      : `${ultimaConsulta.municipio} tiene menos de ${MINIMO_CONTRATOS_COMPARACION} contratos en el periodo y no entra en la comparación. La mitad de los municipios está por encima de ${pct(resumenDepartamento.medianaDirecta)}.`;
+    for (const municipio of lista) {
+      barrasDepartamento.append(barra(
+        municipio.municipio,
+        `${pct(municipio.porcentajeDirecta)} · ${entero.format(municipio.cantidad)}`,
+        municipio.porcentajeDirecta,
+        municipio.municipio === ultimaConsulta.municipio,
+      ));
+    }
+    // Centra el municipio consultado dentro de la lista, sin mover la página.
+    const destacada = barrasDepartamento.querySelector(".destacada");
+    if (destacada) {
+      barrasDepartamento.scrollTop = destacada.offsetTop - barrasDepartamento.offsetTop
+        - barrasDepartamento.clientHeight / 2 + destacada.clientHeight / 2;
+    }
+  }
 
   const respuesta = await fetch("./muestra.json");
   if (!respuesta.ok) throw new Error("No pudimos cargar la muestra.");
@@ -163,10 +232,23 @@ async function montar() {
     return tarjeta;
   }
 
-  function dibujarSenales(visibles) {
+  function dibujarSenales(visibles, filtros = {}) {
     const senales = calcularSenales(visibles);
     seccionSenales.hidden = !senales.disponible || senales.total === 0;
     if (seccionSenales.hidden) return;
+    resumenTexto.textContent = resumenSencillo(senales, {
+      lugar: (filtros.municipio || ultimaConsulta?.municipio || "estos datos")
+        + (fuente === "vivo" && contratos.length >= LIMITE_CONTRATOS ? ` (solo los ${entero.format(LIMITE_CONTRATOS)} contratos más recientes)` : ""),
+      periodo: describirPeriodo(filtros),
+      formatoMoneda: millones,
+      formatoNumero: valor => entero.format(valor),
+      formatoPorcentaje: pct,
+    });
+    barrasModalidad.replaceChildren();
+    for (const grupo of distribucionModalidades(visibles).slice(0, 6)) {
+      barrasModalidad.append(barra(grupo.modalidad, `${pct(grupo.porcentaje)} · ${entero.format(grupo.cantidad)}`, grupo.porcentaje));
+    }
+    dibujarDepartamento();
     gridSenales.replaceChildren(
       tarjetaSenal(
         pct(senales.directa.porcentajeCantidad),
@@ -177,7 +259,7 @@ async function montar() {
         `contratos tuvieron días adicionados a su plazo (${pct(senales.adiciones.porcentaje)}).`,
       ),
       tarjetaSenal(
-        moneda.format(senales.proveedores[0]?.valor ?? 0),
+        millones(senales.proveedores[0]?.valor ?? 0),
         senales.proveedores[0]
           ? `es el valor contratado con el proveedor que más recibe (${pct(senales.proveedores[0].porcentajeValor)} del total).`
           : "Ningún proveedor tiene más de un contrato con estos filtros.",
@@ -227,7 +309,8 @@ async function montar() {
   function actualizarKpis(visibles) {
     const resumen = resumir(visibles);
     kpiTotal.textContent = `${entero.format(resumen.cantidad)} / ${entero.format(contratos.length)}`;
-    kpiMonto.textContent = moneda.format(resumen.montoTotal);
+    kpiMonto.textContent = millones(resumen.montoTotal);
+    kpiMonto.title = moneda.format(resumen.montoTotal);
     kpiMunicipios.textContent = String(resumen.municipios);
   }
 
@@ -365,7 +448,7 @@ async function montar() {
 
       descargar.disabled = visibles.length === 0;
       actualizarKpis(visibles);
-      dibujarSenales(visibles);
+      dibujarSenales(visibles, filtros);
       dibujarComparacion(filtros);
       const mostrados = Math.min(mostrar, visibles.length);
       estado.textContent = visibles.length
@@ -426,9 +509,25 @@ async function montar() {
     consultaActiva = new AbortController();
     const boton = consulta.querySelector("button[type=submit]");
     boton.disabled = true;
+    boton.textContent = "Consultando…";
+    consulta.setAttribute("aria-busy", "true");
     fuenteActual.textContent = `Consultando ${parametros.municipio} en Datos Abiertos…`;
     try {
-      const nuevos = await cargarContratos(parametros, consultaActiva.signal);
+      const señal = consultaActiva.signal;
+      const nuevos = await cargarContratos(parametros, señal);
+      ultimaConsulta = parametros;
+      resumenDepartamento = null;
+      cargarResumenDepartamento(parametros, señal)
+        .then(resumen => {
+          if (ultimaConsulta !== parametros) return;
+          resumenDepartamento = resumen;
+          dibujarDepartamento();
+        })
+        .catch(error => {
+          if (error.name !== "AbortError" && ultimaConsulta === parametros) {
+            notaDepartamento.textContent = "No pudimos calcular la comparación con el departamento.";
+          }
+        });
       const tope = nuevos.length >= LIMITE_CONTRATOS ? ` (los ${entero.format(LIMITE_CONTRATOS)} más recientes)` : "";
       const periodo = parametros.desde === parametros.hasta ? parametros.desde : `${parametros.desde}–${parametros.hasta}`;
       aplicarDatos(nuevos, "vivo", `${entero.format(nuevos.length)} contratos de ${parametros.municipio}, ${parametros.departamento}, firmados en ${periodo}${tope}. Fuente: SECOP II en vivo.`);
@@ -442,6 +541,8 @@ async function montar() {
         : "No pudimos consultar Datos Abiertos en este momento. Intenta de nuevo en unos segundos.";
     } finally {
       boton.disabled = false;
+      boton.textContent = "Consultar";
+      consulta.removeAttribute("aria-busy");
     }
   }
 
@@ -450,8 +551,21 @@ async function montar() {
     event.preventDefault();
     consultarVivo();
   });
+  async function consultarAtajo(departamento, municipio) {
+    consulta.elements.departamento.value = departamento;
+    await llenarMunicipios(departamento, municipio);
+    if (consulta.elements.municipio.value !== municipio) return;
+    document.querySelector("#fuente").scrollIntoView({ behavior: "smooth", block: "start" });
+    await consultarVivo();
+  }
+  for (const atajo of document.querySelectorAll("#atajos button")) {
+    atajo.addEventListener("click", () => consultarAtajo(atajo.dataset.dep, atajo.dataset.mun));
+  }
+
   volverMuestra.addEventListener("click", () => {
     consultaActiva?.abort();
+    ultimaConsulta = null;
+    resumenDepartamento = null;
     aplicarDatos(muestra, "muestra", "muestra verificada de 18 contratos.");
     for (const campo of campos) form.elements[campo].value = "";
     orden.value = "";
@@ -537,6 +651,16 @@ async function montar() {
   for (const campo of campos) form.elements[campo].value = filtrosIniciales[campo];
   orden.value = filtrosIniciales.orden;
   dibujar();
+  // Sin consulta en el enlace, mostramos Sevilla en vivo; si la API falla, queda la muestra.
+  if (!location.search && !location.hash) {
+    consulta.elements.departamento.value = "Valle del Cauca";
+    await llenarMunicipios("Valle del Cauca", "Sevilla");
+    if (consulta.elements.municipio.value === "Sevilla") {
+      await consultarVivo();
+      if (fuente === "muestra") fuenteActual.textContent = "Viendo: muestra verificada de 18 contratos. La consulta en vivo no respondió; puedes intentarlo de nuevo.";
+    }
+    return;
+  }
   if (location.hash) document.getElementById(decodeURIComponent(location.hash.slice(1)))?.scrollIntoView();
 }
 

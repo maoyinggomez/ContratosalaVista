@@ -40,3 +40,21 @@ test("no muestra señales cuando los datos no traen modalidad, como la muestra",
   assert.equal(calcularSenales(muestra).disponible, false);
   assert.equal(calcularSenales([]).total, 0);
 });
+
+import { distribucionModalidades, resumenSencillo } from "../demo/senales.mjs";
+
+test("reparte los contratos por modalidad, de la más usada a la menos", () => {
+  const grupos = distribucionModalidades(contratos);
+  assert.equal(grupos.length, 4);
+  assert.ok(grupos.every(g => g.cantidad === 1 && g.porcentaje === 25));
+});
+
+test("escribe un resumen en lenguaje sencillo", () => {
+  const texto = resumenSencillo(calcularSenales(contratos), {
+    lugar: "Sevilla", periodo: "en 2026", formatoMoneda: v => `$${v}`,
+  });
+  assert.ok(texto.startsWith("En Sevilla, en 2026, hay 4 contratos por $2000."));
+  assert.ok(texto.includes("5 de cada 10"));
+  assert.ok(texto.includes("ACME SAS"));
+  assert.equal(resumenSencillo(calcularSenales([]), { lugar: "x", periodo: "y", formatoMoneda: String }), "");
+});

@@ -2,7 +2,7 @@
 
 Desde la raíz del repositorio, ejecuta `node --test` con Node.js 20 o posterior. Inicia `python3 -m http.server 8000` y abre la página local. Cuando el despliegue esté disponible, repite el recorrido con el enlace público en una ventana privada. [Página local](http://localhost:8000/) · [GitHub Pages](https://maoyinggomez.github.io/ContratosalaVista/)
 
-- [ ] La página inicial redirige a `/demo/`. La demo carga la muestra, muestra el conteo y ofrece opciones de municipio y año. Anota el total inicial para comprobarlo al limpiar los filtros.
+- [ ] La página inicial redirige a `/demo/`. Sin parámetros en el enlace, la demo consulta Sevilla en vivo; con **Volver a la muestra** carga la muestra, muestra el conteo y ofrece opciones de municipio y año. Anota el total inicial para comprobarlo al limpiar los filtros.
 - [ ] Selecciona **Sevilla** y **2025** y espera a que el listado se actualice. Las fichas visibles corresponden a ese municipio y año, y el conteo coincide con el número de fichas.
 - [ ] Con el municipio y el año anteriores, aplica un mínimo de **23000000** y un máximo de **26000000** COP. Con la muestra incluida deben aparecer dos fichas por **23.000.000** y **26.000.000** COP. El resumen muestra dos contratos, **49.000.000** COP y un municipio. Si cambia la muestra, usa como límites dos valores presentes en ese municipio y año y verifica las fichas y su suma.
 - [ ] Copia el ID de una de las fichas visibles en el campo de búsqueda y espera a que cambien los resultados. Queda solo esa ficha y el valor acumulado coincide con su valor.
@@ -23,3 +23,4 @@ Desde la raíz del repositorio, ejecuta `node --test` con Node.js 20 o posterior
 - [ ] Aparece **Señales para revisar** con el porcentaje de contratación directa, los contratos con días adicionados y los proveedores con más valor. Al pulsar un proveedor, el listado se filtra por su nombre.
 - [ ] Copia el enlace y ábrelo en otra pestaña: se repite la misma consulta con los mismos filtros.
 - [ ] Si hay más de 60 resultados aparece **Ver más contratos**. **Volver a la muestra** recupera los 18 contratos verificados.
+- [ ] Los botones **Prueba con** de la portada consultan cada municipio. En **Señales para revisar** aparecen el resumen en lenguaje sencillo, el reparto por modalidad y la comparación con el departamento, con el municipio consultado resaltado.

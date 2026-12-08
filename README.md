@@ -12,6 +12,8 @@ En municipios pequeños los datos de contratación existen, pero casi nadie sabe
 
 En **Consulta en vivo** eliges departamento, municipio y rango de años. La demo pide los contratos directamente a la API pública de [SECOP II en Datos Abiertos Colombia](https://www.datos.gov.co/Gastos-Gubernamentales/SECOP-II-Contratos-Electr-nicos/jbjy-vk9h), sin servidor propio ni claves (hasta 2.000 contratos por consulta, los más recientes primero). El enlace de la página guarda la consulta, así que se puede compartir.
 
+Al abrir la demo se consulta Sevilla en vivo; si la API no responde, queda la muestra verificada. En la portada hay accesos rápidos a Sevilla, Caicedonia, Tuluá y Zarzal.
+
 Ejemplo: [Sevilla, Valle del Cauca, 2025–2026](https://maoyinggomez.github.io/ContratosalaVista/demo/?dep=Valle+del+Cauca&mun=Sevilla&desde=2025&hasta=2026).
 
 ## Señales para revisar
@@ -21,6 +23,9 @@ Con los datos en vivo, la demo calcula sobre los contratos filtrados:
 - **Contratación directa**: qué parte de los contratos y del valor se adjudicó sin competencia.
 - **Días adicionados**: cuántos contratos ampliaron su plazo.
 - **Proveedores con más valor**: quiénes concentran más dinero con más de un contrato. Al pulsar un nombre se ven sus contratos.
+- **Cómo se contrató**: reparto de los contratos por modalidad.
+- **Comparado con el departamento**: el porcentaje de contratación directa del municipio frente a los demás municipios del departamento (con al menos 30 contratos), calculado por la API con una consulta agrupada, sin descargar cada contrato.
+- **En pocas palabras**: un resumen en lenguaje sencillo que cualquier persona puede leer en voz alta.
 
 Son patrones que vale la pena mirar en la fuente oficial, **no prueba de irregularidades**. La contratación directa, por ejemplo, es legal en muchos casos.
 
