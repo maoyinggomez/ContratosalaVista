@@ -1,4 +1,9 @@
 const campos = ["texto", "municipio", "anio", "min", "max"];
+const ordenamientos = {
+  mayor: (a, b) => b.valorCop - a.valorCop,
+  menor: (a, b) => a.valorCop - b.valorCop,
+  reciente: (a, b) => b.anio - a.anio,
+};
 
 function normalizar(valor) {
   return String(valor ?? "")
@@ -47,6 +52,14 @@ export function resumir(contratos) {
   };
 }
 
+export function compararAnios(contratos, filtros, anios) {
+  const universo = filtrar(contratos, { ...filtros, anio: "" });
+  return anios.map(anio => ({
+    anio,
+    ...resumir(universo.filter(contrato => contrato.anio === anio)),
+  }));
+}
+
 function crearEnlaceExterno(href, texto) {
   const enlace = document.createElement("a");
   enlace.href = href;
@@ -60,6 +73,12 @@ async function montar() {
   const form = document.querySelector("#filtros");
   const estado = document.querySelector("#estado");
   const resultados = document.querySelector("#resultados");
+  const orden = document.querySelector("#orden");
+  const listaMunicipios = document.querySelector("#municipios");
+  const comparaciones = document.querySelector("#comparaciones");
+  const variacion = document.querySelector("#variacion");
+  const alcance = document.querySelector("#alcance-comparador");
+  const casoSevilla = document.querySelector("#caso-sevilla");
   const kpiTotal = document.querySelector("#kpi-total");
   const kpiMonto = document.querySelector("#kpi-monto");
   const kpiMunicipios = document.querySelector("#kpi-municipios");
@@ -69,6 +88,8 @@ async function montar() {
   if (!respuesta.ok) throw new Error("No pudimos cargar la muestra.");
   const contratos = await respuesta.json();
 
+  const anios = [...new Set(contratos.map(contrato => contrato.anio))].sort((a, b) => a - b);
+  casoSevilla.hidden = !contratos.some(contrato => contrato.municipio === "Sevilla");
   for (const campo of ["municipio", "anio"]) {
     const valores = [...new Set(contratos.map(contrato => contrato[campo]))].sort();
     for (const valor of valores) form.elements[campo].add(new Option(valor, valor));
@@ -81,6 +102,37 @@ async function montar() {
     }
   }
 
+  const ordenInicial = parametros.get("orden");
+  if (Object.hasOwn(ordenamientos, ordenInicial)) orden.value = ordenInicial;
+
+  const montosMunicipales = new Map();
+  for (const { municipio, valorCop } of contratos) {
+    montosMunicipales.set(municipio, (montosMunicipales.get(municipio) ?? 0) + valorCop);
+  }
+  const mayorMonto = Math.max(1, ...montosMunicipales.values());
+  for (const [municipio, monto] of [...montosMunicipales].sort((a, b) => a[0].localeCompare(b[0], "es"))) {
+    const boton = document.createElement("button");
+    boton.className = "municipio";
+    boton.type = "button";
+    boton.dataset.municipio = municipio;
+    boton.textContent = municipio;
+    const total = document.createElement("span");
+    total.textContent = moneda.format(monto);
+    const barra = document.createElement("span");
+    barra.className = "track";
+    barra.setAttribute("aria-hidden", "true");
+    const relleno = document.createElement("span");
+    relleno.style.width = `${monto / mayorMonto * 100}%`;
+    barra.append(relleno);
+    boton.append(total, barra);
+    boton.addEventListener("click", () => {
+      const selector = form.elements.municipio;
+      selector.value = selector.value === municipio ? "" : municipio;
+      dibujar(true);
+    });
+    listaMunicipios.append(boton);
+  }
+
   function actualizarKpis(visibles) {
     const resumen = resumir(visibles);
     kpiTotal.textContent = `${resumen.cantidad} / ${contratos.length}`;
@@ -88,16 +140,68 @@ async function montar() {
     kpiMunicipios.textContent = String(resumen.municipios);
   }
 
+  function dibujarComparacion(filtros) {
+    alcance.textContent = `${filtros.municipio || "Todos los municipios"} · Los filtros de texto y valor se mantienen. El año del listado se puede cambiar desde cada barra.`;
+    const filas = compararAnios(contratos, filtros, anios);
+    const mayor = Math.max(1, ...filas.map(fila => fila.montoTotal));
+    const primero = filas.at(0);
+    const ultimo = filas.at(-1);
+    variacion.textContent = "";
+    if (primero && ultimo && primero !== ultimo && primero.cantidad && ultimo.cantidad) {
+      const delta = ultimo.montoTotal - primero.montoTotal;
+      variacion.textContent = delta === 0
+        ? `${ultimo.anio} y ${primero.anio} suman el mismo valor en la muestra.`
+        : `${ultimo.anio} suma ${moneda.format(Math.abs(delta))} ${delta > 0 ? "más" : "menos"} que ${primero.anio} en la muestra.`;
+    }
+
+    for (const fila of filas) {
+      const boton = document.createElement("button");
+      boton.type = "button";
+      boton.className = "anio-comparado";
+      boton.disabled = fila.cantidad === 0;
+      boton.setAttribute("aria-pressed", String(filtros.anio === String(fila.anio)));
+
+      const etiqueta = document.createElement("span");
+      etiqueta.textContent = String(fila.anio);
+      const detalle = document.createElement("span");
+      detalle.textContent = `${fila.cantidad} ${fila.cantidad === 1 ? "contrato" : "contratos"} · ${moneda.format(fila.montoTotal)}`;
+      const barra = document.createElement("span");
+      barra.className = "track";
+      barra.setAttribute("aria-hidden", "true");
+      const relleno = document.createElement("span");
+      relleno.style.width = `${fila.montoTotal / mayor * 100}%`;
+      barra.append(relleno);
+
+      boton.append(etiqueta, detalle, barra);
+      boton.addEventListener("click", () => {
+        form.elements.anio.value = String(fila.anio);
+        dibujar(true);
+        const primerResultado = resultados.querySelector("article h2");
+        if (primerResultado) {
+          primerResultado.tabIndex = -1;
+          primerResultado.focus();
+        }
+      });
+      comparaciones.append(boton);
+    }
+  }
+
   function dibujar(actualizarUrl = false) {
     const filtros = Object.fromEntries(campos.map(campo => [campo, form.elements[campo]?.value ?? ""]));
     resultados.replaceChildren();
+    comparaciones.replaceChildren();
+    variacion.textContent = "";
+    for (const boton of listaMunicipios.children) {
+      boton.setAttribute("aria-pressed", String(boton.dataset.municipio === filtros.municipio));
+    }
 
     try {
       const visibles = filtrar(contratos, filtros);
+      if (orden.value) visibles.sort(ordenamientos[orden.value]);
       if (actualizarUrl) {
         const url = new URL(location.href);
         url.hash = "";
-        for (const [campo, valor] of Object.entries(filtros)) {
+        for (const [campo, valor] of Object.entries({ ...filtros, orden: orden.value })) {
           if (valor) url.searchParams.set(campo, valor);
           else url.searchParams.delete(campo);
         }
@@ -105,6 +209,7 @@ async function montar() {
       }
 
       actualizarKpis(visibles);
+      dibujarComparacion(filtros);
       estado.textContent = visibles.length
         ? `Mostrando ${visibles.length} de ${contratos.length} contratos en la muestra.`
         : "Ningún contrato de la muestra coincide con estos filtros.";
@@ -114,7 +219,7 @@ async function montar() {
         vacio.className = "empty";
         vacio.textContent = "No encontramos contratos con esa combinación de filtros. Prueba limpiando algún campo.";
         resultados.append(vacio);
-        return;
+        return true;
       }
 
       for (const contrato of visibles) {
@@ -165,10 +270,13 @@ async function montar() {
         ficha.append(meta, titulo, entidad, enlaces);
         resultados.append(ficha);
       }
+      return true;
     } catch (error) {
       if (!(error instanceof RangeError)) throw error;
       actualizarKpis([]);
       estado.textContent = error.message;
+      alcance.textContent = "Corrige el rango de valor para comparar.";
+      return false;
     }
   }
 
@@ -176,9 +284,27 @@ async function montar() {
     event.preventDefault();
     dibujar(true);
   });
-  form.addEventListener("reset", () => setTimeout(() => dibujar(true), 0));
-  document.querySelector("#copiar").addEventListener("click", async () => {
+  let actualizacion;
+  form.addEventListener("input", () => {
+    clearTimeout(actualizacion);
+    actualizacion = setTimeout(() => dibujar(true), 140);
+  });
+  form.addEventListener("reset", () => {
+    clearTimeout(actualizacion);
+    orden.value = "";
+    setTimeout(() => dibujar(true), 0);
+  });
+  orden.addEventListener("change", () => dibujar(true));
+  casoSevilla.addEventListener("click", () => {
+    clearTimeout(actualizacion);
+    for (const campo of campos) form.elements[campo].value = "";
+    form.elements.municipio.value = "Sevilla";
+    orden.value = "";
     dibujar(true);
+  });
+  document.querySelector("#copiar").addEventListener("click", async () => {
+    clearTimeout(actualizacion);
+    if (!dibujar(true)) return;
     const url = new URL(location.href);
     url.hash = "";
     try {

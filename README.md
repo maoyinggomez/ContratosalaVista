@@ -6,6 +6,12 @@ Explora contratos públicos de Colombia y comparte la consulta exacta que produj
 
 ![Vista previa de Contratos a la Vista](demo/preview.png)
 
+## Comparar con evidencia
+
+Abre la demo y pulsa **Probar con Sevilla**. La comparación agrupa por año de firma los contratos que coinciden con el municipio, el texto y el rango de valor. Pulsa una barra anual para inspeccionar los registros que componen ese monto y abre el enlace oficial de uno de ellos. **Copiar consulta** conserva los filtros aplicados para otra persona que abra la demo publicada.
+
+Los valores representan la muestra y sirven para explicar cómo se construye una comparación verificable.
+
 ## Qué incluye
 
 - Muestra verificable con **18 contratos reales de SECOP II** de Sevilla, Caicedonia y Tuluá (2024 y 2025).
