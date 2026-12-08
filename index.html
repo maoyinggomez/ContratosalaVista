@@ -3,13 +3,23 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="refresh" content="0; url=./demo/">
   <title>Contratos a la Vista</title>
+  <style>
+    body { margin: 0; background: #f3f7f6; color: #172d29; font: 1rem/1.55 system-ui, sans-serif; display: grid; min-height: 100vh; place-items: center; padding: 1.5rem; }
+    main { max-width: 38rem; background: white; padding: 2rem; border: 1px solid #c7d9d3; border-radius: .75rem; }
+    h1 { margin: 0 0 .5rem; }
+    a { display: inline-block; margin-top: .75rem; background: #144c3f; color: white; text-decoration: none; padding: .6rem 1rem; border-radius: .4rem; font-weight: 600; }
+  </style>
+  <script>
+    location.replace(`./demo/${location.search}${location.hash}`);
+  </script>
 </head>
 <body>
   <main>
     <h1>Contratos a la Vista</h1>
-    <p>Explora contratos públicos de Colombia por municipio, año y valor. Verifica cada registro en su fuente oficial.</p>
-    <p>La muestra de contratos está en preparación.</p>
+    <p>Explora contratos públicos de Colombia por municipio, año y valor, y verifica cada registro en su fuente oficial de SECOP II.</p>
+    <a href="./demo/">Abrir demo interactiva</a>
   </main>
 </body>
 </html>

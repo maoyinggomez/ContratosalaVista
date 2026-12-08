@@ -2,13 +2,33 @@
 
 Explora contratos públicos de Colombia y comparte la consulta exacta que produjo un resultado. Cada ficha conserva su identificador de SECOP II y ofrece un enlace al proceso y otro al registro oficial por ID.
 
-## Probar la demo
+- **Demo en vivo (GitHub Pages):** [maoyinggomez.github.io/ContratosalaVista](https://maoyinggomez.github.io/ContratosalaVista/)
 
-Desde la raíz del repositorio, ejecuta `python3 -m http.server 8000` y abre [la demo local](http://localhost:8000/demo/). La demo funciona con la muestra incluida y sin credenciales.
+## Qué incluye
 
-1. Selecciona **Sevilla** y **2025**. Aplica los filtros y prueba un rango de valores.
-2. Pulsa **Copiar enlace de consulta** y abre el enlace en otra pestaña. Se conservan los filtros aplicados.
+- Muestra verificable con **18 contratos reales de SECOP II** de Sevilla, Caicedonia y Tuluá (2024 y 2025).
+- Búsqueda por palabra clave, entidad o identificador y filtros por municipio, año de firma y rango de valor en COP.
+- Resumen dinámico de contratos visibles, valor acumulado filtrado y municipios en vista.
+- Enlaces compartibles que conservan los filtros aplicados y enlaces directos en nueva pestaña hacia el proceso en SECOP y el registro oficial en Datos Abiertos Colombia.
+- Script opcional para consultar el historial de un contrato en vivo con Croma.
+
+## Probar en local
+
+Desde la raíz del repositorio, ejecuta `python3 -m http.server 8000` y abre [http://localhost:8000](http://localhost:8000) (redirige automáticamente a `/demo/`). La demo funciona con la muestra incluida y sin credenciales.
+
+1. Selecciona **Sevilla** y **2025**, aplica los filtros y prueba un rango de valores o una palabra clave.
+2. Pulsa **Copiar enlace de consulta** y abre el enlace en otra pestaña para verificar que se conserven los filtros aplicados.
 3. Abre **Ver registro oficial por ID** y comprueba el identificador y el valor. **Abrir proceso en SECOP** lleva al proceso de compra asociado.
+
+## Validación y pruebas
+
+```bash
+# Validar integridad y trazabilidad de la muestra SECOP II
+python3 scripts/validar_muestra.py
+
+# Ejecutar pruebas automatizadas de filtros y resumen (Node 20+)
+node --test tests/filtrar.test.mjs
+```
 
 ## Datos y alcance
 
