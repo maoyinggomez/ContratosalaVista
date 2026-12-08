@@ -86,3 +86,42 @@ test("resumir calcula cantidad, monto acumulado y municipios únicos", () => {
   assert.equal(resumen.municipios, 1);
   assert.equal(resumen.montoTotal, esperado);
 });
+
+const contratosDePrueba = [
+  { id: "A", municipio: "Sevilla", anio: 2025, valorCop: 100_000 },
+  { id: "B", municipio: "Sevilla", anio: 2025, valorCop: 200_000 },
+  { id: "C", municipio: "Sevilla", anio: 2025, valorCop: 300_000 },
+  { id: "D", municipio: "Sevilla", anio: 2024, valorCop: 200_000 },
+  { id: "E", municipio: "Tuluá", anio: 2025, valorCop: 200_000 },
+  { id: "F", municipio: "Tuluá", anio: 2024, valorCop: 0 },
+];
+
+function idsFiltrados(filtros) {
+  return filtrar(contratosDePrueba, filtros).map(contrato => contrato.id);
+}
+
+test("filtra solo por año con el valor en texto que envía el formulario", () => {
+  assert.deepEqual(idsFiltrados({ anio: "2024" }), ["D", "F"]);
+});
+
+test("incluye el mínimo cuando se omite el máximo", () => {
+  assert.deepEqual(idsFiltrados({ min: "200000" }), ["B", "C", "D", "E"]);
+});
+
+test("incluye el máximo cuando se omite el mínimo", () => {
+  assert.deepEqual(idsFiltrados({ max: "100000" }), ["A", "F"]);
+});
+
+test("exige municipio, año y rango a la vez e incluye ambos límites", () => {
+  const filtros = { municipio: "Sevilla", anio: "2025", min: "100000", max: "200000" };
+
+  assert.deepEqual(idsFiltrados(filtros), ["A", "B"]);
+});
+
+test("admite mínimo y máximo iguales para buscar un valor exacto", () => {
+  assert.deepEqual(idsFiltrados({ min: "200000", max: "200000" }), ["B", "D", "E"]);
+});
+
+test("distingue el máximo de cero de un campo vacío", () => {
+  assert.deepEqual(idsFiltrados({ max: "0" }), ["F"]);
+});
