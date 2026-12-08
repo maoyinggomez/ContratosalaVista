@@ -153,3 +153,29 @@ footer { margin-top: 1.4rem; color: var(--muted); font-size: .8rem; }
   #consulta-vivo .actions { grid-column: 1 / -1; }
   .senales-grid { grid-template-columns: 1fr; }
 }
+
+/* Atajos en la portada */
+.atajos { display: flex; flex-wrap: wrap; align-items: center; gap: .45rem; margin-top: .9rem; color: #c7d7e7; font-size: .85rem; }
+.atajos button { min-height: 36px; padding: .3rem .75rem; background: #1f3a55; border: 1px solid #5a778e; border-radius: 2rem; color: #fff; font-weight: 600; }
+.atajos button:hover { background: #2a4c6e; }
+
+/* Señales: resumen, modalidades y departamento */
+.resumen-sencillo { margin: 0 0 .85rem; padding: .75rem .9rem; background: #fff; border-left: 4px solid #d99a1e; border-radius: .4rem; font-size: 1rem; line-height: 1.55; }
+.resumen-sencillo:empty { display: none; }
+.senales-columnas { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.2rem; margin-top: .4rem; }
+.senales-columnas .nota { margin: 0 0 .5rem; color: var(--muted); font-size: .8rem; }
+.barras { display: grid; gap: .45rem; }
+.barras.departamento { max-height: 19rem; overflow-y: auto; padding-right: .3rem; }
+.fila-barra { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: .15rem .6rem; font-size: .82rem; }
+.fila-barra > span:nth-child(2) { color: var(--muted); font-variant-numeric: tabular-nums; }
+.fila-barra .track { background: #f3e6c9; }
+.fila-barra .track span { background: #c98a12; }
+.fila-barra.destacada { padding: .3rem .4rem; background: #fff; border: 1px solid #c98a12; border-radius: .4rem; font-weight: 700; }
+.fila-barra.destacada .track span { background: #8a5a00; }
+#consulta-vivo[aria-busy="true"] { opacity: .8; }
+#consulta-vivo[aria-busy="true"] button[type=submit]::before { content: ""; display: inline-block; width: .8em; height: .8em; margin-right: .4em; border: 2px solid currentColor; border-right-color: transparent; border-radius: 50%; animation: girar .8s linear infinite; vertical-align: -.1em; }
+@keyframes girar { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { #consulta-vivo[aria-busy="true"] button[type=submit]::before { animation: none; } }
+@media (max-width: 900px) { .senales-columnas { grid-template-columns: 1fr; } }
+.barras.departamento { position: relative; }
+@media (max-width: 760px) { .enlace-proveedor { display: inline; min-height: 0; } }

@@ -86,3 +86,47 @@ export async function cargarContratos(parametros, señal) {
   const filas = await pedir(urlContratos(parametros), señal);
   return filas.map(mapearRegistro).filter(Boolean);
 }
+
+// Resumen de todos los municipios de un departamento, calculado por la API (sin traer cada contrato).
+export function urlResumenDepartamento({ departamento, desde, hasta }) {
+  const url = new URL(API_SECOP);
+  url.searchParams.set("$select", "ciudad, modalidad_de_contratacion, count(*) as cantidad, sum(valor_del_contrato) as valor");
+  url.searchParams.set("$where", [
+    `departamento=${textoSoql(departamento)}`,
+    "ciudad != 'No Definido'",
+    `fecha_de_firma between '${Number(desde)}-01-01T00:00:00' and '${Number(hasta)}-12-31T23:59:59'`,
+    "valor_del_contrato > 0",
+  ].join(" AND "));
+  url.searchParams.set("$group", "ciudad, modalidad_de_contratacion");
+  url.searchParams.set("$limit", "5000");
+  return url.href;
+}
+
+export const MINIMO_CONTRATOS_COMPARACION = 30;
+
+export function resumirDepartamento(filas, { minimo = MINIMO_CONTRATOS_COMPARACION } = {}) {
+  const municipios = new Map();
+  for (const fila of filas) {
+    const actual = municipios.get(fila.ciudad) ?? { municipio: fila.ciudad, cantidad: 0, valor: 0, directos: 0 };
+    const cantidad = Number(fila.cantidad) || 0;
+    actual.cantidad += cantidad;
+    actual.valor += Number(fila.valor) || 0;
+    if (/contrataci[oó]n\s+directa/i.test(fila.modalidad_de_contratacion ?? "")) actual.directos += cantidad;
+    municipios.set(fila.ciudad, actual);
+  }
+  const lista = [...municipios.values()]
+    .filter(m => m.cantidad >= Math.max(1, minimo))
+    .map(m => ({ ...m, porcentajeDirecta: Math.round(m.directos / m.cantidad * 1000) / 10 }))
+    .sort((a, b) => b.porcentajeDirecta - a.porcentajeDirecta || a.municipio.localeCompare(b.municipio, "es"));
+  // La mediana evita que una capital con muchos contratos domine la comparación.
+  const ordenados = lista.map(m => m.porcentajeDirecta).sort((a, b) => a - b);
+  const mitad = Math.floor(ordenados.length / 2);
+  const mediana = !ordenados.length ? 0
+    : ordenados.length % 2 ? ordenados[mitad]
+    : Math.round((ordenados[mitad - 1] + ordenados[mitad]) / 2 * 10) / 10;
+  return { municipios: lista, medianaDirecta: mediana };
+}
+
+export async function cargarResumenDepartamento(parametros, señal) {
+  return resumirDepartamento(await pedir(urlResumenDepartamento(parametros), señal));
+}

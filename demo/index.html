@@ -18,6 +18,13 @@
       <a href="#comparar">Comparar años</a>
       <a href="#contratos">Ver contratos</a>
     </nav>
+    <div class="atajos" id="atajos" aria-label="Consultas rápidas">
+      <span>Prueba con:</span>
+      <button type="button" data-dep="Valle del Cauca" data-mun="Sevilla">Sevilla</button>
+      <button type="button" data-dep="Valle del Cauca" data-mun="Caicedonia">Caicedonia</button>
+      <button type="button" data-dep="Valle del Cauca" data-mun="Tuluá">Tuluá</button>
+      <button type="button" data-dep="Valle del Cauca" data-mun="Zarzal">Zarzal</button>
+    </div>
   </div>
 </header>
 <main>
@@ -102,7 +109,19 @@
   <section class="senales" id="senales" aria-labelledby="titulo-senales" hidden>
     <h2 id="titulo-senales">Señales para revisar</h2>
     <p class="aviso">Son patrones que vale la pena mirar en la fuente oficial. No son prueba de irregularidades.</p>
+    <p class="resumen-sencillo" id="resumen-sencillo"></p>
     <div class="senales-grid" id="senales-grid"></div>
+    <div class="senales-columnas">
+      <div>
+        <h3>Cómo se contrató</h3>
+        <div id="modalidades" class="barras"></div>
+      </div>
+      <div id="bloque-departamento">
+        <h3 id="titulo-departamento">Comparado con el departamento</h3>
+        <p class="nota" id="nota-departamento"></p>
+        <div id="departamento" class="barras departamento"></div>
+      </div>
+    </div>
     <h3>Proveedores con más valor contratado (más de un contrato)</h3>
     <ol id="proveedores"></ol>
   </section>

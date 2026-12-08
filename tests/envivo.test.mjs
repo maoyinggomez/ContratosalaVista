@@ -64,3 +64,26 @@ test("pide los municipios agrupados de un departamento", () => {
   assert.equal(url.searchParams.get("$group"), "ciudad");
   assert.ok(url.searchParams.get("$where").startsWith("departamento='Valle del Cauca'"));
 });
+
+import { resumirDepartamento, urlResumenDepartamento } from "../demo/envivo.mjs";
+
+test("resume el departamento por municipio con la mediana de contratación directa", () => {
+  const filas = [
+    { ciudad: "A", modalidad_de_contratacion: "Contratación directa", cantidad: "9", valor: "900" },
+    { ciudad: "A", modalidad_de_contratacion: "Mínima cuantía", cantidad: "1", valor: "100" },
+    { ciudad: "B", modalidad_de_contratacion: "Contratación Directa (con ofertas)", cantidad: "1", valor: "50" },
+    { ciudad: "B", modalidad_de_contratacion: "Licitación pública", cantidad: "1", valor: "50" },
+    { ciudad: "C", modalidad_de_contratacion: "Licitación pública", cantidad: "4", valor: "400" },
+  ];
+  const { municipios, medianaDirecta } = resumirDepartamento(filas, { minimo: 1 });
+  assert.deepEqual(resumirDepartamento(filas, { minimo: 5 }).municipios.map(m => m.municipio), ["A"]);
+  assert.deepEqual(municipios.map(m => [m.municipio, m.porcentajeDirecta]), [["A", 90], ["B", 50], ["C", 0]]);
+  assert.equal(medianaDirecta, 50);
+  assert.equal(municipios[0].valor, 1000);
+});
+
+test("agrupa la consulta del departamento por municipio y modalidad", () => {
+  const url = new URL(urlResumenDepartamento({ departamento: "Chocó", desde: "2025", hasta: "2026" }));
+  assert.equal(url.searchParams.get("$group"), "ciudad, modalidad_de_contratacion");
+  assert.ok(url.searchParams.get("$where").includes("departamento='Chocó'"));
+});
