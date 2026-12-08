@@ -10,7 +10,7 @@ Explora contratos públicos de Colombia y comparte la consulta exacta que produj
 
 Abre la demo y pulsa **Probar con Sevilla**. La comparación agrupa por año de firma los contratos que coinciden con el municipio, el texto y el rango de valor. Pulsa una barra anual para inspeccionar los registros que componen ese monto y abre el enlace oficial de uno de ellos. **Copiar consulta** conserva los filtros aplicados para otra persona que abra la demo publicada.
 
-Los valores representan la muestra y sirven para explicar cómo se construye una comparación verificable.
+Con **Descargar evidencia (CSV)** puedes guardar los resultados visibles con sus valores en COP y ambos enlaces oficiales por fila. El archivo usa UTF-8 y punto y coma como separador. Los valores representan la muestra.
 
 ## Qué incluye
 
@@ -25,7 +25,7 @@ Los valores representan la muestra y sirven para explicar cómo se construye una
 Desde la raíz del repositorio, ejecuta `python3 -m http.server 8000` y abre [http://localhost:8000](http://localhost:8000) (redirige automáticamente a `/demo/`). La demo funciona con la muestra incluida y sin credenciales.
 
 1. Selecciona **Sevilla** y **2025**, aplica los filtros y prueba un rango de valores o una palabra clave.
-2. Pulsa **Copiar enlace de consulta** y abre el enlace en otra pestaña para verificar que se conserven los filtros aplicados.
+2. Pulsa **Copiar consulta** y abre el enlace en otra pestaña para recuperar los filtros. Descarga el CSV para revisar las mismas filas en una hoja de cálculo.
 3. Abre **Ver registro oficial por ID** y comprueba el identificador y el valor. **Abrir proceso en SECOP** lleva al proceso de compra asociado.
 
 ## Validación y pruebas
@@ -35,7 +35,7 @@ Desde la raíz del repositorio, ejecuta `python3 -m http.server 8000` y abre [ht
 python3 scripts/validar_muestra.py
 
 # Ejecutar pruebas automatizadas de filtros y resumen (Node 20+)
-node --test tests/filtrar.test.mjs
+node --test
 ```
 
 ## Datos y alcance
