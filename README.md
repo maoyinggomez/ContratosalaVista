@@ -4,6 +4,8 @@ Explora contratos públicos de Colombia y comparte la consulta exacta que produj
 
 - **Demo en vivo (GitHub Pages):** [maoyinggomez.github.io/ContratosalaVista](https://maoyinggomez.github.io/ContratosalaVista/)
 
+![Vista previa de Contratos a la Vista](demo/preview.png)
+
 ## Qué incluye
 
 - Muestra verificable con **18 contratos reales de SECOP II** de Sevilla, Caicedonia y Tuluá (2024 y 2025).

@@ -7,9 +7,10 @@ const muestra = JSON.parse(
   readFileSync(new URL("../demo/muestra.json", import.meta.url), "utf8")
 );
 
-test("sin filtros devuelve los 18 contratos de la muestra", () => {
+test("sin filtros o con objeto vacío devuelve los 18 contratos de la muestra", () => {
   const resultado = filtrar(muestra, { texto: "", municipio: "", anio: "", min: "", max: "" });
   assert.equal(resultado.length, 18);
+  assert.equal(filtrar(muestra).length, 18);
 });
 
 test("filtra por municipio y año de firma", () => {
@@ -35,13 +36,43 @@ test("filtra por palabra clave sin distinguir mayúsculas ni tildes", () => {
   assert.ok(porMunicipioSinTilde.every(c => c.municipio === "Tuluá"));
 });
 
-test("lanza RangeError cuando el mínimo supera el máximo o es negativo", () => {
+test("combina texto, municipio, año y rango de valor en una sola consulta", () => {
+  const objetivo = muestra.find(c => c.municipio === "Sevilla" && c.anio === 2025);
+  assert.ok(objetivo);
+
+  const resultado = filtrar(muestra, {
+    texto: objetivo.id,
+    municipio: "Sevilla",
+    anio: "2025",
+    min: String(objetivo.valorCop - 1),
+    max: String(objetivo.valorCop + 1),
+  });
+
+  assert.equal(resultado.length, 1);
+  assert.equal(resultado[0].id, objetivo.id);
+});
+
+test("devuelve lista vacía y resumen en cero cuando no hay coincidencias", () => {
+  const resultado = filtrar(muestra, { texto: "contrato-inexistente-xyz" });
+  assert.deepEqual(resultado, []);
+  assert.deepEqual(resumir(resultado), {
+    cantidad: 0,
+    montoTotal: 0,
+    municipios: 0,
+  });
+});
+
+test("lanza RangeError cuando el mínimo supera el máximo, es negativo o no es numérico", () => {
   assert.throws(
     () => filtrar(muestra, { min: "50000000", max: "10000000" }),
     RangeError
   );
   assert.throws(
     () => filtrar(muestra, { min: "-1", max: "" }),
+    RangeError
+  );
+  assert.throws(
+    () => filtrar(muestra, { min: "abc", max: "" }),
     RangeError
   );
 });
