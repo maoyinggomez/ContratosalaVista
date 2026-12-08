@@ -14,3 +14,5 @@ Desde la raíz del repositorio, ejecuta `node --test` con Node.js 20 o posterior
 
 - [ ] En un ancho de 375 px, abre y cierra **Filtros de la muestra**. El comparador se puede alcanzar con **Comparar años** y la página se mantiene dentro del ancho de la pantalla.
 - [ ] Pulsa **Probar con Sevilla** y selecciona **2025** en el comparador. La barra muestra **En el listado**, el foco pasa a la primera ficha y **Abrir proceso en SECOP** se distingue de los otros enlaces.
+
+- [ ] Con Sevilla y 2025 seleccionados, descarga la evidencia. El CSV contiene tres filas de datos y ambos enlaces oficiales por registro. Al buscar algo sin coincidencias, el botón de descarga queda desactivado.

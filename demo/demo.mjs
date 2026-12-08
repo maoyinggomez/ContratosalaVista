@@ -1,3 +1,5 @@
+import { crearCsv, urlRegistroOficial } from "./evidencia.mjs";
+
 const campos = ["texto", "municipio", "anio", "min", "max"];
 const ordenamientos = {
   mayor: (a, b) => b.valorCop - a.valorCop,
@@ -76,6 +78,7 @@ async function montar() {
   const estado = document.querySelector("#estado");
   const resultados = document.querySelector("#resultados");
   const orden = document.querySelector("#orden");
+  const descargar = document.querySelector("#descargar");
   const listaMunicipios = document.querySelector("#municipios");
   const comparaciones = document.querySelector("#comparaciones");
   const variacion = document.querySelector("#variacion");
@@ -217,6 +220,7 @@ async function montar() {
         history.replaceState(null, "", url);
       }
 
+      descargar.disabled = visibles.length === 0;
       actualizarKpis(visibles);
       dibujarComparacion(filtros);
       estado.textContent = visibles.length
@@ -228,7 +232,7 @@ async function montar() {
         vacio.className = "empty";
         vacio.textContent = "No encontramos contratos con esa combinación de filtros. Prueba limpiando algún campo.";
         resultados.append(vacio);
-        return true;
+        return visibles;
       }
 
       for (const contrato of visibles) {
@@ -269,7 +273,7 @@ async function montar() {
         const evidencia = crearEnlaceExterno(contrato.urlFuente, "Abrir proceso en SECOP ↗");
         evidencia.className = "fuente-principal";
         const fichaFuente = crearEnlaceExterno(
-          `https://www.datos.gov.co/resource/jbjy-vk9h.json?id_contrato=${encodeURIComponent(contrato.id)}`,
+          urlRegistroOficial(contrato.id),
           "Ver registro oficial por ID ↗"
         );
         const compartir = document.createElement("a");
@@ -280,9 +284,10 @@ async function montar() {
         ficha.append(meta, titulo, entidad, enlaces);
         resultados.append(ficha);
       }
-      return true;
+      return visibles;
     } catch (error) {
       if (!(error instanceof RangeError)) throw error;
+      descargar.disabled = true;
       actualizarKpis([]);
       estado.textContent = error.message;
       alcance.textContent = "Corrige el rango de valor para comparar.";
@@ -311,6 +316,21 @@ async function montar() {
     form.elements.municipio.value = "Sevilla";
     orden.value = "";
     dibujar(true);
+  });
+  descargar.addEventListener("click", () => {
+    clearTimeout(actualizacion);
+    const visibles = dibujar(true);
+    if (!visibles?.length) return;
+
+    const url = URL.createObjectURL(new Blob([crearCsv(visibles)], { type: "text/csv;charset=utf-8" }));
+    const enlace = document.createElement("a");
+    enlace.href = url;
+    enlace.download = "contratos-a-la-vista-evidencia.csv";
+    document.body.append(enlace);
+    enlace.click();
+    enlace.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    estado.textContent = `CSV preparado con ${visibles.length} ${visibles.length === 1 ? "contrato" : "contratos"} y sus fuentes oficiales.`;
   });
   document.querySelector("#copiar").addEventListener("click", async () => {
     clearTimeout(actualizacion);

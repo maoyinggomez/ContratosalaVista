@@ -27,7 +27,8 @@ label { font-size: .82rem; font-weight: 650; }
 input, select, button { font: inherit; color: inherit; min-width: 0; }
 input, select { width: 100%; padding: .55rem .6rem; border: 1px solid #93a4b4; border-radius: .45rem; background: white; }
 button { padding: .53rem .8rem; background: var(--accent); color: white; border: 1px solid transparent; border-radius: .45rem; cursor: pointer; font-size: .85rem; font-weight: 650; }
-button:hover { filter: brightness(.92); }
+button:not(:disabled):hover { filter: brightness(.92); }
+button:disabled { opacity: .65; cursor: default; }
 button.secondary { color: var(--accent); background: var(--soft); }
 :focus-visible { outline: 3px solid #167bb0; outline-offset: 2px; }
 .municipios { border-top: 1px solid var(--line); margin-top: 1.15rem; padding-top: 1rem; }
@@ -114,6 +115,7 @@ footer { margin-top: 1.4rem; color: var(--muted); font-size: .8rem; }
   .kpis { gap: .35rem; }
   .kpi-label { font-size: .74rem; }
   .barra-resultados label, #copiar { flex: 1 1 8rem; }
+  #descargar { flex: 1 0 100%; }
 }
 @media (max-width: 440px) {
   .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
