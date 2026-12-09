@@ -49,11 +49,11 @@ button.secondary { color: var(--accent); background: var(--soft); }
 article { padding: .9rem 1rem; scroll-margin-top: 1rem; }
 article:target { outline: 3px solid #167bb0; }
 .meta-row, .links { display: flex; flex-wrap: wrap; align-items: center; gap: .35rem .7rem; }
-.badge { padding: .12rem .4rem; color: var(--accent); background: var(--soft); border-radius: .3rem; font-size: .75rem; font-weight: 650; }
+.badge { padding: .12rem .4rem; color: var(--accent); background: var(--soft); border-radius: .3rem; font-size: .75rem; font-weight: 650; max-width: 100%; overflow-wrap: anywhere; }
 .badge.valor { margin-inline-start: auto; font-size: .93rem; }
 .badge.id { font: .73rem ui-monospace, monospace; color: var(--muted); background: #edf2f7; }
 article h2 { margin: .55rem 0 .25rem; font-size: 1rem; line-height: 1.4; overflow-wrap: anywhere; }
-.entidad { margin: 0 0 .55rem; color: var(--muted); font-size: .83rem; }
+.entidad { margin: 0 0 .55rem; color: var(--muted); font-size: .83rem; overflow-wrap: anywhere; }
 .links { border-top: 1px solid var(--line); padding-top: .55rem; font-size: .82rem; }
 a { color: var(--accent); text-underline-offset: .2em; font-weight: 650; }
 .empty { border: 1px dashed #93a4b4; border-radius: .65rem; background: white; padding: 1rem; color: var(--muted); }
@@ -107,11 +107,14 @@ footer { margin-top: 1.4rem; color: var(--muted); font-size: .8rem; }
 .fuente-principal { display: inline-flex; min-height: 44px; align-items: center; padding: .3rem .6rem; border-radius: .4rem; background: var(--soft); }
 @media (max-width: 760px) {
   input, select, button, #panel-filtros summary { min-height: 44px; }
+  input, select { font-size: 1rem; }
   #panel-filtros summary { padding-block: .65rem; }
   .links a { display: inline-flex; align-items: center; min-height: 44px; }
 }
 @media (max-width: 440px) {
   .hero-inner { padding-block: 1.2rem; }
+  .anio-comparado { grid-template-columns: minmax(0, 1fr); }
+  .anio-comparado span:nth-child(2) { justify-self: start; text-align: left; }
   .kpis { gap: .35rem; }
   .kpi-label { font-size: .74rem; }
   .barra-resultados label, #copiar { flex: 1 1 8rem; }
