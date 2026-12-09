@@ -26,6 +26,8 @@ form { gap: .75rem; }
 label { font-size: .82rem; font-weight: 650; }
 input, select, button { font: inherit; color: inherit; min-width: 0; }
 input, select { width: 100%; padding: .55rem .6rem; border: 1px solid #93a4b4; border-radius: .45rem; background: white; }
+input[aria-invalid="true"] { border-color: #a12334; }
+.error-rango { grid-column: 1 / -1; margin: 0; color: #a12334; font-size: .85rem; }
 button { padding: .53rem .8rem; background: var(--accent); color: white; border: 1px solid transparent; border-radius: .45rem; cursor: pointer; font-size: .85rem; font-weight: 650; }
 button:not(:disabled):hover { filter: brightness(.92); }
 button:disabled { opacity: .65; cursor: default; }

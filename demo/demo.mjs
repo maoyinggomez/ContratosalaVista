@@ -79,6 +79,7 @@ function crearEnlaceExterno(href, texto) {
 async function montar() {
   const form = document.querySelector("#filtros");
   const panelFiltros = document.querySelector("#panel-filtros");
+  const errorRango = document.querySelector("#error-rango");
   if (matchMedia("(max-width: 760px)").matches) panelFiltros.open = false;
   const estado = document.querySelector("#estado");
   const resultados = document.querySelector("#resultados");
@@ -433,6 +434,7 @@ async function montar() {
 
   function dibujar(actualizarUrl = false, reiniciarPaginas = true) {
     const filtros = Object.fromEntries(campos.map(campo => [campo, form.elements[campo]?.value ?? ""]));
+    const camposRango = [form.elements.min, form.elements.max];
     if (reiniciarPaginas) mostrar = POR_PAGINA;
     resultados.replaceChildren();
     comparaciones.replaceChildren();
@@ -443,7 +445,13 @@ async function montar() {
     }
 
     try {
+      if (camposRango.some(campo => campo.validity.badInput)) {
+        throw new RangeError("Los valores mínimo y máximo deben ser numéricos.");
+      }
       const visibles = filtrar(contratos, filtros);
+      errorRango.hidden = true;
+      errorRango.textContent = "";
+      for (const campo of camposRango) campo.removeAttribute("aria-invalid");
       if (orden.value) visibles.sort(ordenamientos[orden.value]);
       if (actualizarUrl) guardarEnUrl(filtros);
 
@@ -485,6 +493,10 @@ async function montar() {
       return visibles;
     } catch (error) {
       if (!(error instanceof RangeError)) throw error;
+      errorRango.textContent = error.message;
+      errorRango.hidden = false;
+      panelFiltros.open = true;
+      for (const campo of camposRango) campo.setAttribute("aria-invalid", "true");
       descargar.disabled = true;
       actualizarKpis([]);
       seccionSenales.hidden = true;
