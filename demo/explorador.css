@@ -158,6 +158,7 @@ footer { margin-top: 1.4rem; color: var(--muted); font-size: .8rem; }
 .atajos { display: flex; flex-wrap: wrap; align-items: center; gap: .45rem; margin-top: .9rem; color: #c7d7e7; font-size: .85rem; }
 .atajos button { min-height: 36px; padding: .3rem .75rem; background: #1f3a55; border: 1px solid #5a778e; border-radius: 2rem; color: #fff; font-weight: 600; }
 .atajos button:hover { background: #2a4c6e; }
+@media (max-width: 760px) { .atajos button { min-height: 44px; } }
 
 /* Señales: resumen, modalidades y departamento */
 .resumen-sencillo { margin: 0 0 .85rem; padding: .75rem .9rem; background: #fff; border-left: 4px solid #d99a1e; border-radius: .4rem; font-size: 1rem; line-height: 1.55; }
