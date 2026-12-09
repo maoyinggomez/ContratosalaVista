@@ -114,6 +114,7 @@ async function montar() {
   let fuente = "muestra";
   let mostrar = POR_PAGINA;
   let consultaActiva;
+  let solicitudMunicipios = 0;
   let ultimaConsulta = null;
   let resumenDepartamento = null;
 
@@ -488,18 +489,22 @@ async function montar() {
   consulta.elements.hasta.value = String(anioActual);
 
   async function llenarMunicipios(departamento, seleccionado = "") {
+    const solicitud = ++solicitudMunicipios;
     const selector = consulta.elements.municipio;
     reiniciarSelect(selector, departamento ? "Cargando municipios…" : "Primero elige el departamento");
     selector.disabled = true;
-    if (!departamento) return;
+    if (!departamento) return false;
     try {
       const municipios = await cargarMunicipios(departamento);
+      if (solicitud !== solicitudMunicipios) return false;
       reiniciarSelect(selector, "Elige…");
       for (const municipio of municipios) selector.add(new Option(municipio, municipio));
       selector.disabled = false;
       if (seleccionado) selector.value = seleccionado;
+      return true;
     } catch {
-      reiniciarSelect(selector, "No pudimos cargar los municipios");
+      if (solicitud === solicitudMunicipios) reiniciarSelect(selector, "No pudimos cargar los municipios");
+      return false;
     }
   }
 
@@ -553,8 +558,8 @@ async function montar() {
   });
   async function consultarAtajo(departamento, municipio) {
     consulta.elements.departamento.value = departamento;
-    await llenarMunicipios(departamento, municipio);
-    if (consulta.elements.municipio.value !== municipio) return;
+    const cargados = await llenarMunicipios(departamento, municipio);
+    if (!cargados || consulta.elements.municipio.value !== municipio) return;
     document.querySelector("#fuente").scrollIntoView({ behavior: "smooth", block: "start" });
     await consultarVivo();
   }
@@ -640,8 +645,8 @@ async function montar() {
       const valor = parametros.get(campo);
       if (valor && [...consulta.elements[campo].options].some(opcion => opcion.value === valor)) consulta.elements[campo].value = valor;
     }
-    await llenarMunicipios(dep, mun);
-    if (consulta.elements.municipio.value === mun) {
+    const cargados = await llenarMunicipios(dep, mun);
+    if (cargados && consulta.elements.municipio.value === mun) {
       await consultarVivo(filtrosIniciales);
       if (location.hash) document.getElementById(decodeURIComponent(location.hash.slice(1)))?.scrollIntoView();
       return;
@@ -654,8 +659,8 @@ async function montar() {
   // Sin consulta en el enlace, mostramos Sevilla en vivo; si la API falla, queda la muestra.
   if (!location.search && !location.hash) {
     consulta.elements.departamento.value = "Valle del Cauca";
-    await llenarMunicipios("Valle del Cauca", "Sevilla");
-    if (consulta.elements.municipio.value === "Sevilla") {
+    const cargados = await llenarMunicipios("Valle del Cauca", "Sevilla");
+    if (cargados && consulta.elements.municipio.value === "Sevilla") {
       await consultarVivo();
       if (fuente === "muestra") fuenteActual.textContent = "Viendo: muestra verificada de 18 contratos. La consulta en vivo no respondió; puedes intentarlo de nuevo.";
     }
