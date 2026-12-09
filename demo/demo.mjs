@@ -511,15 +511,17 @@ async function montar() {
   async function consultarVivo(filtrosIniciales = {}) {
     const parametros = Object.fromEntries(new FormData(consulta));
     consultaActiva?.abort();
-    consultaActiva = new AbortController();
+    const controlador = new AbortController();
+    consultaActiva = controlador;
     const boton = consulta.querySelector("button[type=submit]");
     boton.disabled = true;
     boton.textContent = "Consultando…";
     consulta.setAttribute("aria-busy", "true");
     fuenteActual.textContent = `Consultando ${parametros.municipio} en Datos Abiertos…`;
     try {
-      const señal = consultaActiva.signal;
+      const señal = controlador.signal;
       const nuevos = await cargarContratos(parametros, señal);
+      if (señal.aborted) return;
       ultimaConsulta = parametros;
       resumenDepartamento = null;
       cargarResumenDepartamento(parametros, señal)
@@ -540,14 +542,16 @@ async function montar() {
       orden.value = filtrosIniciales.orden ?? "";
       dibujar(true);
     } catch (error) {
-      if (error.name === "AbortError") return;
+      if (controlador.signal.aborted || error.name === "AbortError") return;
       fuenteActual.textContent = error instanceof RangeError
         ? error.message
         : "No pudimos consultar Datos Abiertos en este momento. Intenta de nuevo en unos segundos.";
     } finally {
-      boton.disabled = false;
-      boton.textContent = "Consultar";
-      consulta.removeAttribute("aria-busy");
+      if (consultaActiva === controlador) {
+        boton.disabled = false;
+        boton.textContent = "Consultar";
+        consulta.removeAttribute("aria-busy");
+      }
     }
   }
 
