@@ -18,6 +18,9 @@ const CAMPOS = [
   "proveedor_adjudicado", "dias_adicionados", "urlproceso",
 ];
 
+const MONTO_DECIMAL = /^[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:e[+-]?\d+)?$/i;
+const FECHA_DE_FIRMA = /^\d{4}-\d{2}-\d{2}(?:T(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d{1,3})?)?$/;
+
 // En SoQL una comilla simple dentro de un texto se escribe doble.
 export function textoSoql(valor) {
   return `'${String(valor).replaceAll("'", "''")}'`;
@@ -51,11 +54,31 @@ export function urlContratos({ departamento, municipio, desde, hasta, limite = L
   return url.href;
 }
 
-// Convierte un registro de la API al formato que usa el explorador.
+function convertirMonto(monto) {
+  if (typeof monto === "number") return monto;
+  if (typeof monto === "string" && MONTO_DECIMAL.test(monto.trim())) return Number(monto);
+  return NaN;
+}
+
+function anioDeFirma(fecha) {
+  if (typeof fecha !== "string") return null;
+  const fechaIso = fecha.trim();
+  if (!FECHA_DE_FIRMA.test(fechaIso)) return null;
+
+  const dia = fechaIso.slice(0, 10);
+  const calendario = new Date(dia);
+  // Date puede desplazar una fecha imposible al mes siguiente.
+  if (!Number.isFinite(calendario.getTime()) || calendario.toISOString().slice(0, 10) !== dia) return null;
+  return calendario.getUTCFullYear();
+}
+
+// Convierte un registro válido de la API al formato que usa el explorador.
 export function mapearRegistro(registro) {
-  const valor = Number(registro.valor_del_contrato);
-  const anio = Number(String(registro.fecha_de_firma ?? "").slice(0, 4));
-  if (!registro.id_contrato || !Number.isFinite(valor) || valor <= 0 || !anio) return null;
+  if (!registro?.id_contrato) return null;
+
+  const valor = convertirMonto(registro.valor_del_contrato);
+  const anio = anioDeFirma(registro.fecha_de_firma);
+  if (!Number.isFinite(valor) || valor <= 0 || !anio) return null;
   return {
     id: registro.id_contrato,
     municipio: registro.ciudad,
