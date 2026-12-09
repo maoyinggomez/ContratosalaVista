@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { filtrar, resumir } from "../demo/demo.mjs";
+import { compararAnios, filtrar, resumir } from "../demo/demo.mjs";
 
 const muestra = JSON.parse(
   readFileSync(new URL("../demo/muestra.json", import.meta.url), "utf8")
@@ -146,6 +146,16 @@ test("admite mínimo y máximo iguales para buscar un valor exacto", () => {
 
 test("distingue el máximo de cero de un campo vacío", () => {
   assert.deepEqual(idsFiltrados({ max: "0" }), ["F"]);
+});
+
+test("compara todos los años solicitados respetando el municipio y el rango de valor", () => {
+  const filtros = { municipio: "Sevilla", anio: "2025", min: "200000", max: "200000" };
+
+  assert.deepEqual(compararAnios(contratosDePrueba, filtros, [2024, 2025, 2026]), [
+    { anio: 2024, cantidad: 1, montoTotal: 200_000, municipios: 1 },
+    { anio: 2025, cantidad: 1, montoTotal: 200_000, municipios: 1 },
+    { anio: 2026, cantidad: 0, montoTotal: 0, municipios: 0 },
+  ]);
 });
 
 test("la búsqueda también encuentra contratos por proveedor", () => {
