@@ -57,6 +57,8 @@ article h2 { margin: .55rem 0 .25rem; font-size: 1rem; line-height: 1.4; overflo
 .links { border-top: 1px solid var(--line); padding-top: .55rem; font-size: .82rem; }
 a { color: var(--accent); text-underline-offset: .2em; font-weight: 650; }
 .empty { border: 1px dashed #93a4b4; border-radius: .65rem; background: white; padding: 1rem; color: var(--muted); }
+.empty p { margin: 0; }
+.empty button { margin-top: .65rem; }
 footer { margin-top: 1.4rem; color: var(--muted); font-size: .8rem; }
 @media (max-width: 760px) {
   .workspace { grid-template-columns: 1fr; }

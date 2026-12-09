@@ -459,7 +459,23 @@ async function montar() {
       if (!visibles.length) {
         const vacio = document.createElement("div");
         vacio.className = "empty";
-        vacio.textContent = "No encontramos contratos con esa combinación de filtros. Prueba limpiando algún campo.";
+        const mensaje = document.createElement("p");
+        mensaje.textContent = "Para ampliar la búsqueda, ajusta los filtros o límpialos.";
+        vacio.append(mensaje);
+
+        if (Object.values(filtros).some(Boolean)) {
+          const limpiar = document.createElement("button");
+          limpiar.type = "button";
+          limpiar.className = "secondary";
+          limpiar.textContent = "Limpiar filtros";
+          limpiar.addEventListener("click", () => {
+            form.reset();
+            panelFiltros.open = true;
+            form.elements.texto.focus();
+          });
+          vacio.append(limpiar);
+        }
+
         resultados.append(vacio);
         return visibles;
       }
