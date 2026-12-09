@@ -639,6 +639,18 @@ async function montar() {
     }
   });
 
+  function irAlAncla() {
+    if (!location.hash) return;
+    let id;
+    try {
+      id = decodeURIComponent(location.hash.slice(1));
+    } catch (error) {
+      if (!(error instanceof URIError)) throw error;
+      return;
+    }
+    document.getElementById(id)?.scrollIntoView();
+  }
+
   // Estado inicial: la muestra, o la consulta en vivo guardada en el enlace.
   const parametros = new URLSearchParams(location.search);
   const filtrosIniciales = Object.fromEntries([...campos, "orden"].map(campo => [campo, parametros.get(campo) ?? ""]));
@@ -656,7 +668,7 @@ async function montar() {
     const cargados = await llenarMunicipios(dep, mun);
     if (cargados && consulta.elements.municipio.value === mun) {
       await consultarVivo(filtrosIniciales);
-      if (location.hash) document.getElementById(decodeURIComponent(location.hash.slice(1)))?.scrollIntoView();
+      irAlAncla();
       return;
     }
   }
@@ -674,7 +686,7 @@ async function montar() {
     }
     return;
   }
-  if (location.hash) document.getElementById(decodeURIComponent(location.hash.slice(1)))?.scrollIntoView();
+  irAlAncla();
 }
 
 if (typeof document !== "undefined") {
