@@ -564,7 +564,11 @@ async function montar() {
     consulta.elements.departamento.value = departamento;
     const cargados = await llenarMunicipios(departamento, municipio);
     if (!cargados || consulta.elements.municipio.value !== municipio) return;
-    document.querySelector("#fuente").scrollIntoView({ behavior: "smooth", block: "start" });
+    const reducirMovimiento = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    document.querySelector("#fuente").scrollIntoView({
+      behavior: reducirMovimiento ? "instant" : "smooth",
+      block: "start",
+    });
     await consultarVivo();
   }
   for (const atajo of document.querySelectorAll("#atajos button")) {
