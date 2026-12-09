@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { mapearRegistro, textoSoql, urlContratos, urlMunicipios } from "../demo/envivo.mjs";
+import { cargarContratos, mapearRegistro, resumirDepartamento, textoSoql, urlContratos, urlMunicipios, urlResumenDepartamento } from "../demo/envivo.mjs";
 
 const registro = {
   id_contrato: "CO1.PCCNTR.8811120",
@@ -39,6 +39,52 @@ test("descarta registros sin ID, sin fecha o con valor no positivo", () => {
   assert.equal(mapearRegistro({ ...registro, valor_del_contrato: "abc" }), null);
 });
 
+test("descarta montos vacíos o que no sean números decimales positivos y finitos", () => {
+  const invalidos = [undefined, null, "", "   ", "-1", "Infinity", "1e309", "0x10", true, [15000000]];
+
+  for (const valor of invalidos) {
+    assert.equal(mapearRegistro({ ...registro, valor_del_contrato: valor }), null, `Monto: ${JSON.stringify(valor)}`);
+  }
+});
+
+test("descarta fechas incompletas, formatos inesperados y fechas imposibles", () => {
+  const invalidas = [
+    null, "", "2026", 20260109, "2026-01", "2026-01-09texto", "09/01/2026",
+    "2026-13-01", "2026-01-00", "2026-04-31", "2025-02-29", "2026-01-09T25:00:00.000",
+  ];
+
+  for (const fecha of invalidas) {
+    assert.equal(mapearRegistro({ ...registro, fecha_de_firma: fecha }), null, `Fecha: ${JSON.stringify(fecha)}`);
+  }
+});
+
+test("conserva montos decimales y fechas válidas de año bisiesto", () => {
+  const conHora = mapearRegistro({ ...registro, valor_del_contrato: "15000000.25", fecha_de_firma: "2024-02-29T23:59:59.999" });
+  const sinHora = mapearRegistro({ ...registro, valor_del_contrato: 15000000.25, fecha_de_firma: "2024-02-29" });
+
+  assert.equal(conHora.anio, 2024);
+  assert.equal(conHora.valorCop, 15000000.25);
+  assert.deepEqual(conHora, sinHora);
+});
+
+test("la consulta en vivo conserva las filas válidas de una respuesta mixta", async contexto => {
+  const filas = [
+    { ...registro, id_contrato: "monto-vacío", valor_del_contrato: " " },
+    null,
+    registro,
+    { ...registro, id_contrato: "fecha-imposible", fecha_de_firma: "2026-02-30" },
+    { ...registro, id_contrato: "CO1.PCCNTR.8811121", valor_del_contrato: "25000000.50" },
+  ];
+  contexto.mock.method(globalThis, "fetch", async () => new Response(JSON.stringify(filas)));
+
+  const contratos = await cargarContratos({ departamento: "Valle del Cauca", municipio: "Sevilla", desde: 2026, hasta: 2026 });
+
+  assert.deepEqual(contratos.map(({ id, anio, valorCop }) => [id, anio, valorCop]), [
+    ["CO1.PCCNTR.8811120", 2026, 15000000],
+    ["CO1.PCCNTR.8811121", 2026, 25000000.5],
+  ]);
+});
+
 test("escapa comillas simples en los textos de la consulta", () => {
   assert.equal(textoSoql("San Andrés"), "'San Andrés'");
   assert.equal(textoSoql("O'Higgins"), "'O''Higgins'");
@@ -64,8 +110,6 @@ test("pide los municipios agrupados de un departamento", () => {
   assert.equal(url.searchParams.get("$group"), "ciudad");
   assert.ok(url.searchParams.get("$where").startsWith("departamento='Valle del Cauca'"));
 });
-
-import { resumirDepartamento, urlResumenDepartamento } from "../demo/envivo.mjs";
 
 test("resume el departamento por municipio con la mediana de contratación directa", () => {
   const filas = [
